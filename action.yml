@@ -1,0 +1,57 @@
+name: "Upload dashboard file"
+description: "Upload a file to Research Dashboards Feeder using a project API key"
+
+inputs:
+  feeder-url:
+    description: "Research Dashboards Feeder base URL"
+    required: false
+    default: "https://dashboard-data-feeder.vercel.app/"
+
+  project-id:
+    description: "Research Dashboards Feeder project ID"
+    required: true
+
+  api-key:
+    description: "Project API key"
+    required: true
+
+  path:
+    description: "Local file path to upload"
+    required: true
+
+  name:
+    description: "Destination file name. Defaults to the basename of path."
+    required: false
+    default: ""
+
+outputs:
+  update-id:
+    description: "Created file update ID"
+    value: ${{ steps.upload.outputs.update-id }}
+
+  revision:
+    description: "Created file revision number"
+    value: ${{ steps.upload.outputs.revision }}
+
+  name:
+    description: "Destination file name"
+    value: ${{ steps.upload.outputs.name }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Upload dashboard file
+      id: upload
+      shell: bash
+      env:
+        DASHBOARD_FEEDER_URL: ${{ inputs.feeder-url }}
+        DASHBOARD_FEEDER_PROJECT_ID: ${{ inputs.project-id }}
+        DASHBOARD_FEEDER_API_KEY: ${{ inputs.api-key }}
+        DASHBOARD_FILE_PATH: ${{ inputs.path }}
+        DASHBOARD_FILE_NAME: ${{ inputs.name }}
+      run: python "$GITHUB_ACTION_PATH/upload_dashboard_file.py"
